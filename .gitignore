@@ -1,0 +1,16 @@
+# MATLAB autosave
+*.asv
+*.m~
+
+# Data & binaries
+*.mat
+*.wav
+*.exe
+*.fig
+
+# Third-party toolboxes
+voicebox/
+
+# OS
+.DS_Store
+Thumbs.db
