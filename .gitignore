@@ -8,6 +8,10 @@
 *.exe
 *.fig
 
+# Required app assets (whitelisted from the ignores above)
+!databse.mat
+!Deep_Audio.fig
+
 # Third-party toolboxes
 voicebox/
 

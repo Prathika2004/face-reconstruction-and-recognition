@@ -1,50 +1,29 @@
-📌 Face Reconstruction and Recognition Using Audio (MATLAB)
-🔍 Project Overview
+# Voice-Based Speech Denoising with Avatar Selection (MATLAB)
 
-This project focuses on reconstructing and recognizing facial features from voice/audio signals using MATLAB. It extracts meaningful audio features and applies signal processing and neural network–based techniques to analyze and map voice characteristics for face reconstruction and recognition tasks.
+## Problem Statement
+Voice recordings captured in real-world conditions (a laptop mic, a noisy room) are degraded by background noise, which hurts anything downstream that depends on clean audio — playback quality, feature extraction, or voice-driven interfaces. This project builds a MATLAB GUI that records a voice sample, analyzes it, and produces a denoised version of the recording.
 
-⚙️ Technologies Used
+## What This Project Does
+- **Records** a short voice sample directly from the microphone.
+- **Extracts features** from the recording using mel-cepstral analysis (via the VOICEBOX toolbox), and displays summary statistics (mean, std, min, max, range) in the GUI.
+- **Denoises the audio** using a full STFT -> spectral-gain -> ISTFT pipeline, and saves both the noisy and the denoised `.wav` files.
+- **Displays a face avatar**: based on a simple threshold on the extracted voice statistic, the GUI selects one of five pre-rendered avatar images from a small bundled image set (`databse.mat`) as a lightweight visual response to the analysis. This is a rule-based lookup, not a trained model — it does not reconstruct or recognize an actual face from the voice.
 
-MATLAB
+## Approach
+- **STFT (`HNN.m`):** Frames the signal with a Hanning window and computes the short-time Fourier transform.
+- **Denoising gain (`HNN_ANALYSIS.m`):** Implements the Ephraim & Malah (1984) MMSE short-time spectral amplitude (STSA) estimator — computes a priori/a posteriori SNR per frequency bin per frame and derives a Bessel-function-based spectral gain, which is the classical statistical approach to speech enhancement (not a neural network, despite the "NN" in the filenames).
+- **Inverse STFT (`IHNN.m`):** Reconstructs the time-domain denoised signal from the gain-modified spectrum via overlap-add.
+- **GUI (`Deep_Audio.m` / `Deep_Audio.fig`):** A MATLAB GUIDE app that wires recording, analysis, denoising, and playback together into one window.
 
-Signal Processing
+## Tech Stack
+MATLAB, [VOICEBOX](http://www.ee.ic.ac.uk/hp/staff/dmb/voicebox/voicebox.html) speech processing toolbox (external dependency, not bundled), MATLAB GUIDE for the UI.
 
-Neural Network concepts
+## How to Run
+1. Clone the repository.
+2. Download the [VOICEBOX toolbox](http://www.ee.ic.ac.uk/hp/staff/dmb/voicebox/voicebox.html) and place it in a `voicebox/` folder alongside the `.m` files (or add it to your MATLAB path).
+3. Open `Deep_Audio.m` in MATLAB (R2020a or later recommended) and run it — this launches the GUI defined in `Deep_Audio.fig`.
+4. In the GUI: record or load an audio file, run the analysis, then run the denoising step to produce and save the estimated (denoised) audio.
 
-Audio feature extraction
-
-🧠 Key Features
-
-Audio signal preprocessing and noise handling
-
-Feature extraction from voice signals
-
-Neural network–based analysis for reconstruction and recognition
-
-Modular MATLAB implementation for easy understanding
-
-📂 Project Structure
-├── Deep_Audio.m
-├── Voice_Record.m
-├── HNN.m
-├── HNN_ANALYSIS.m
-├── IHNN.m
-├── fxrapt.m
-├── .gitignore
-
-📦 Dependencies
-
-MATLAB (R2020a or later recommended)
-
-VOICEBOX MATLAB Toolbox (external dependency)
-
-⚠️ Note:
-Audio files, datasets, and third-party toolboxes (e.g., VOICEBOX) are not included in this repository due to size and licensing constraints. They must be added separately to the MATLAB path.
-
-🚀 How to Run
-
-Clone the repository
-
-Add required toolboxes to MATLAB path
-
-Run Voice_Record.m or Deep_Audio.m to start audio processing
+## Limitations
+- The "face" component is a 5-image lookup table selected by a simple threshold, not a generative or learned mapping from voice to face — the README previously overstated this as neural-network-based face reconstruction, which it is not.
+- VOICEBOX is a required external dependency and is not included due to licensing/size.
